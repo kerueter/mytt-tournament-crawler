@@ -1,6 +1,6 @@
 # Turnierfinder: Neuauflage des MyTT Tournament Crawlers
 
-Stand: 28.12.2026 · Status: Entwurf, wartet auf Freigabe
+Stand: 28.12.2026 · Status: freigegeben, bei der Planung ergänzt
 
 ## Worum es geht
 
@@ -44,6 +44,8 @@ Am 28.12.2026 an den echten Seiten geprüft:
 | Termin | Serie: `Fr. 01.01.2027 09:55 Uhr`; offen: `01.01.2027 - 03.01.2027` oder `02.01.2027` |
 | Überschneidung | Serientermine fehlen im allgemeinen Kalender, in der Stichprobe keine Dubletten |
 | Detailseite offen | Klassen mit Q-TTR-Bereich, Termin und Teilnehmerangabe, dazu Meldeschluss |
+| Turnierart (Detailseite) | in der Stichprobe 21 „offenes Turnier“, 30 „weiterführendes Turnier“ (Meisterschaften, oft nur mit Qualifikation oder Einladung) |
+| Meldeschluss | meist Datum mit Uhrzeit, danach teils Freitext mit privaten Kontaktdaten |
 | Detailseite Serie | keine TTR-Grenze |
 | `robots.txt` | sperrt u. a. Spielerporträts und `nuDokument`, nicht den Turnierkalender |
 
@@ -100,6 +102,8 @@ im Browser gespeichert wird.
 - **Klassen:** Offene Turniere erscheinen nur, wenn sie auch für Damen/Herren
   ausgeschrieben sind. Jugend- und Seniorenklassen werden nicht gezeigt, Doppel nur,
   wenn es keine Einzelklasse gibt (z. B. bei Teamturnieren).
+- **Weiterführende Turniere** erscheinen nicht, nur solche mit der Turnierart „offenes
+  Turnier“. Ist die Turnierart nicht lesbar, wird das Turnier gezeigt.
 - **Im Zweifel zeigen:** Lassen sich Klassen oder Grenzen nicht lesen, bleibt das
   Turnier mit dem Hinweis „Klassen bitte bei click-TT prüfen“ sichtbar.
 - **Wochentage:** Alle sieben sind anfangs aktiv. Offene Turniere zählen für die Tage
@@ -129,7 +133,7 @@ GitHub Actions (alle 3 Std., 6–21 Uhr)
 
 1. **Abruf:** laufender Monat plus fünf weitere, je Verband einmal allgemein und einmal
    je Serie, dazu die Detailseiten offener Erwachsenenturniere. Derzeit sind das rund
-   75 Anfragen pro Lauf, nacheinander und mit kurzer Pause. Der Serienname wird aus
+   55 Anfragen pro Lauf, nacheinander und mit kurzer Pause. Der Serienname wird aus
    dem Jahr des abgefragten Monats gebildet.
 2. **Auslesen:** reine Funktionen von HTML zu Daten. Spalten werden über ihre
    Überschrift gefunden, nicht über ihre Position.
@@ -138,7 +142,7 @@ GitHub Actions (alle 3 Std., 6–21 Uhr)
 
 Datum und Uhrzeit bleiben deutsche Ortszeit und werden nicht in UTC umgerechnet. Die
 JSON-Datei enthält keine Namen, Telefonnummern oder E-Mail-Adressen von
-Ansprechpartnern. Suchmaschinen werden per `noindex` gebeten, die Seite auszulassen.
+Ansprechpartnern; vom Meldeschluss wird nur das Datum übernommen. Suchmaschinen werden per `noindex` gebeten, die Seite auszulassen.
 
 **Wenn etwas schiefgeht**
 
