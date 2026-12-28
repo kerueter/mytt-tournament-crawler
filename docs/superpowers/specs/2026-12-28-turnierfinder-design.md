@@ -4,7 +4,7 @@ Stand: 28.12.2026 · Status: Entwurf, wartet auf Freigabe
 
 ## Worum es geht
 
-Kevin möchte wieder Tischtennisturniere spielen. Die Seite soll auf einen Blick
+Persönliches Werkzeug für die Turniersuche. Die Seite soll auf einen Blick
 zeigen, wo das demnächst in der Nähe möglich ist, ohne die Kalender von WTTV und
 TTVN einzeln durchzuklicken.
 
@@ -55,7 +55,7 @@ Am 28.12.2026 an den echten Seiten geprüft:
 | B | Cloud-Dienst holt die Daten beim Öffnen | immer aktuell, aber ein weiteres Konto und ein weiterer Dienst |
 | C | Betrieb zu Hause | aktuell und privat, aber Fernzugriff und eigener Betrieb nötig |
 
-Kevin hat A gewählt, ebenso eine **schlanke Neufassung** in TypeScript und HTML
+Gewählt wurde A, ebenso eine **schlanke Neufassung** in TypeScript und HTML
 statt einer Angular-Aktualisierung. Eine Seite mit einer gefilterten Liste braucht
 kein Framework, und weniger Abhängigkeiten veralten langsamer.
 
@@ -85,7 +85,7 @@ Stand: heute, 14:00 Uhr
 
 (Beispieldaten, die Regionen passen nicht zur gezeigten Auswahl.)
 
-**Von Kevin entschieden:** Karten nach Tag; Regionen auf der Seite wählbar; Filter
+**Bereits entschieden:** Karten nach Tag; Regionen auf der Seite wählbar; Filter
 für Wochentage, volle Termine und Turnierart; Abgleich mit dem eigenen TTR, der nur
 im Browser gespeichert wird.
 
@@ -173,7 +173,7 @@ Handygröße. Tests laufen bei jedem Pull Request ohne Zugriff auf click-TT.
    trägt Ansatz A nicht, und wir entscheiden neu, bevor mehr gebaut wird.
 2. Auslesen, dann Filter, dann Oberfläche, dann Zeitplan und Veröffentlichung.
 
-**Von Kevin nötig:** einmalig GitHub Pages in den Repo-Einstellungen auf „GitHub
+**Manuell nötig:** einmalig GitHub Pages in den Repo-Einstellungen auf „GitHub
 Actions“ stellen und den Pull Request übernehmen. Der Zeitplan läuft erst auf `main`.
 
 ## Dem Umsetzenden überlassen
