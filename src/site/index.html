@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Turnierfinder</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Kommende Tischtennisturniere in WTTV und TTVN">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+  <link rel="icon" href="./favicon.ico">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Turnierfinder</h1>
+    <p id="age"></p>
+  </header>
+
+  <form id="filters" aria-label="Filter">
+    <div class="group" role="group" aria-label="Regionen">
+      <span id="regions" class="chips"></span>
+      <select id="add-region" aria-label="Region hinzufügen"></select>
+    </div>
+    <div class="group" id="weekdays" role="group" aria-label="Wochentage"></div>
+    <div class="group" id="kinds" role="group" aria-label="Turnierart"></div>
+    <div class="group">
+      <label class="field">Q-TTR
+        <input id="ttr" type="text" inputmode="numeric" maxlength="4" size="5" autocomplete="off">
+      </label>
+      <label class="field"><input id="hide-full" type="checkbox"> Volle ausblenden</label>
+    </div>
+  </form>
+
+  <main>
+    <p id="stale" class="notice" role="alert" hidden>Achtung: Die Daten sind älter als 24 Stunden. Freie Plätze bitte bei click-TT prüfen.</p>
+    <p id="count" role="status">Turniere werden geladen …</p>
+    <button id="reset" type="button" hidden>Filter zurücksetzen</button>
+    <div id="cards"></div>
+  </main>
+
+  <footer>Daten von click-TT (WTTV und TTVN). Maßgeblich sind die Angaben dort.</footer>
+</body>
+</html>
