@@ -1,3 +1,4 @@
+import { isTeamClass } from './classes.ts';
 import type { Filters } from './settings.ts';
 import type { PlayClass, Tournament } from './types.ts';
 
@@ -44,9 +45,9 @@ function openCard(tournament: Tournament, filters: Filters, now: string): Card |
   return { tournament, day, time, classes };
 }
 
-/** Unlesbare Grenzen passen immer, damit nichts still verschwindet. */
-function fits({ ttrMin, ttrMax }: PlayClass, ttr: number | null): boolean {
-  return ttr === null || ((ttrMin === null || ttr >= ttrMin) && (ttrMax === null || ttr <= ttrMax));
+/** Unlesbare Grenzen und Teamgrenzen passen immer, damit nichts still verschwindet. */
+function fits({ name, ttrMin, ttrMax }: PlayClass, ttr: number | null): boolean {
+  return ttr === null || isTeamClass(name) || ((ttrMin === null || ttr >= ttrMin) && (ttrMax === null || ttr <= ttrMax));
 }
 
 const sortKey = (card: Card) => `${card.day} ${card.time ?? ''}`;

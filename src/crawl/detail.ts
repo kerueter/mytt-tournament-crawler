@@ -1,4 +1,5 @@
 import { parse, type HTMLElement } from 'node-html-parser';
+import { isTeamClass } from '../shared/classes.ts';
 import type { PlayClass } from '../shared/types.ts';
 import { columns, text } from './html.ts';
 
@@ -11,7 +12,6 @@ export interface Detail {
 }
 
 const OTHER_AGE_GROUPS = /^(Jugend|Jungen|Mädchen|Junior|Senior)/;
-const NOT_SINGLES = /Doppel|Mixed|Mannschaft/;
 
 /** Liest die Detailseite eines offenen Turniers. Unlesbares wird zu null, nie zum Fehler. */
 export function parseDetail(html: string, startDate: string, endDate: string): Detail {
@@ -54,7 +54,7 @@ function parseClasses(root: HTMLElement, startDate: string, endDate: string): Pl
       classes.push({ name, ...parseLimit(cell('Q-TTR')), start, full: /^0 freie/.test(cell('Teilnehmer')) });
     }
 
-    const singles = classes.filter(entry => !NOT_SINGLES.test(entry.name));
+    const singles = classes.filter(entry => !isTeamClass(entry.name));
     if (!readable) return null;
     return singles.length > 0 ? singles : classes;
   }

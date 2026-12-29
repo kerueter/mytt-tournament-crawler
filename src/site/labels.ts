@@ -1,3 +1,4 @@
+import { isTeamClass } from '../shared/classes.ts';
 import { berlinNow } from '../shared/time.ts';
 import type { PlayClass, Tournament } from '../shared/types.ts';
 
@@ -31,13 +32,14 @@ export function dateRange(startDate: string, endDate: string): string {
 }
 
 export function classLabel({ name, ttrMin, ttrMax, ttrText }: PlayClass): string {
-  const limit = ttrText ?? limitLabel(ttrMin ?? 0, ttrMax ?? TOP_TTR);
+  const limit = ttrText ?? limitLabel(ttrMin ?? 0, ttrMax ?? Infinity, isTeamClass(name) ? Infinity : TOP_TTR);
   return STANDARD_SINGLES.includes(name) ? limit : `${name}, ${limit}`;
 }
 
-function limitLabel(min: number, max: number): string {
-  if (min > 0) return max < TOP_TTR ? `${min} bis ${max}` : `ab ${min}`;
-  return max < TOP_TTR ? `bis ${max}` : 'ohne TTR-Grenze';
+/** Ab top gilt die Obergrenze als offen. */
+function limitLabel(min: number, max: number, top: number): string {
+  if (min > 0) return max < top ? `${min} bis ${max}` : `ab ${min}`;
+  return max < top ? `bis ${max}` : 'ohne TTR-Grenze';
 }
 
 export function deadlineLabel(deadline: string, now: string): string {

@@ -19,17 +19,21 @@ const CALENDARS: { federation: Federation; kind: Kind; circuit?: (year: number) 
   { federation: 'TTVN', kind: 'ttvn-race', circuit: year => `TTVN-Race ${year % 100}` },
 ];
 
-/** Alle Kalenderseiten vom laufenden Monat an. today = YYYY-MM-DD */
+/**
+ * Alle Kalenderseiten vom laufenden Monat an. Bei offenen Turnieren auch der Vormonat:
+ * click-TT führt ein Turnier nur in dem Monat, in dem es beginnt. today = YYYY-MM-DD
+ */
 export function calendarSources(today: string): Source[] {
   const [currentYear, currentMonth] = today.split('-').map(Number);
   const sources: Source[] = [];
 
-  for (let offset = 0; offset < MONTHS; offset++) {
+  for (let offset = -1; offset < MONTHS; offset++) {
     const month = currentMonth - 1 + offset;
     const year = currentYear + Math.floor(month / 12);
-    const date = `${year}-${String((month % 12) + 1).padStart(2, '0')}-01`;
+    const date = `${year}-${String(((month + 12) % 12) + 1).padStart(2, '0')}-01`;
 
     for (const { federation, kind, circuit } of CALENDARS) {
+      if (offset < 0 && circuit) continue;
       const url = new URL(PATH, HOSTS[federation]);
       url.searchParams.set('federation', federation);
       url.searchParams.set('date', date);

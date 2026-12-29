@@ -54,6 +54,13 @@ test('unlesbare Grenze passt immer', () => {
   assert.equal(select([odd], { ttr: 1900 }).length, 1);
 });
 
+test('Grenzen von Mannschaft, Doppel und Mixed filtern nicht: oft ist es die Summe', () => {
+  for (const name of ['Erwachsene Mannschaft', 'Erwachsene Doppel', 'Erwachsene Mixed']) {
+    const team = { ...open, classes: [{ ...open.classes![0], name, ttrMin: 2700, ttrMax: 3200 }] };
+    assert.equal(select([team], { ttr: 1580 }).length, 1, name);
+  }
+});
+
 test('unbekannte Klassen bleiben bei jedem TTR sichtbar', () => {
   const [card] = select([{ ...open, classes: null }], { ttr: 1900 });
   assert.equal(card.classes, null);

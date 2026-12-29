@@ -12,14 +12,14 @@ export async function crawl(getPage: GetPage, now: Date): Promise<TournamentData
   const entries = new Map<string, CalendarEntry>();
   for (const source of calendarSources(today)) {
     for (const entry of await readCalendar(getPage, source)) {
-      entries.set(`${entry.federation} ${entry.id}`, entry);
+      if (isForAdults(entry)) entries.set(`${entry.federation} ${entry.id}`, entry);
     }
   }
-  if (entries.size === 0) throw new Error('Keine Turniere gefunden, vermutlich hat sich click-TT geändert');
+  if (entries.size === 0) throw new Error('Keine Turniere für Damen/Herren gefunden, vermutlich hat sich click-TT geändert');
 
   const tournaments: Tournament[] = [];
-  for (const { ageGroups, ...tournament } of entries.values()) {
-    if (tournament.endDate < today || !ageGroups.includes('Damen/Herren')) continue;
+  for (const { ageGroups: _, ...tournament } of entries.values()) {
+    if (tournament.endDate < today) continue;
     const complete = tournament.kind === 'open' ? await addDetail(getPage, tournament) : tournament;
     if (complete) tournaments.push(complete);
   }
@@ -27,6 +27,11 @@ export async function crawl(getPage: GetPage, now: Date): Promise<TournamentData
   const sortKey = (t: Tournament) => `${t.startDate} ${t.startTime ?? ''}`;
   tournaments.sort((a, b) => sortKey(a).localeCompare(sortKey(b)));
   return { generatedAt: now.toISOString(), tournaments };
+}
+
+/** Eine leere Angabe bleibt drin, damit nichts still verschwindet. */
+function isForAdults({ ageGroups }: CalendarEntry): boolean {
+  return ageGroups === '' || ageGroups.includes('Damen/Herren');
 }
 
 async function readCalendar(getPage: GetPage, source: Source): Promise<CalendarEntry[]> {

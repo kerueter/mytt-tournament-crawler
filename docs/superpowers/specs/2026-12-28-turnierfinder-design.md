@@ -98,7 +98,8 @@ im Browser gespeichert wird.
   gewählte bleiben sichtbar, auch wenn dort gerade nichts stattfindet.
 - **Q-TTR:** Eine Klasse passt, wenn der Wert im Bereich liegt (Grenzen
   eingeschlossen). Offene Turniere ohne passende Klasse verschwinden. Ohne
-  eingetragenen Wert erscheinen alle Klassen. Serientermine sind nicht betroffen.
+  eingetragenen Wert erscheinen alle Klassen. Serientermine sind nicht betroffen,
+  ebenso Mannschaft, Doppel und Mixed: Dort gilt die Grenze oft für die Summe.
 - **Klassen:** Offene Turniere erscheinen nur, wenn sie auch für Damen/Herren
   ausgeschrieben sind. Jugend- und Seniorenklassen werden nicht gezeigt, Doppel nur,
   wenn es keine Einzelklasse gibt (z. B. bei Teamturnieren).
@@ -132,7 +133,8 @@ GitHub Actions (alle 3 Std., 6–21 Uhr)
 ```
 
 1. **Abruf:** laufender Monat plus fünf weitere, je Verband einmal allgemein und einmal
-   je Serie, dazu die Detailseiten offener Erwachsenenturniere. Derzeit sind das rund
+   je Serie, bei offenen Turnieren auch der Vormonat (click-TT führt ein Turnier nur im
+   Monat seines Beginns), dazu die Detailseiten offener Erwachsenenturniere. Derzeit sind das rund
    55 Anfragen pro Lauf, nacheinander und mit kurzer Pause. Der Serienname wird aus
    dem Jahr des abgefragten Monats gebildet.
 2. **Auslesen:** reine Funktionen von HTML zu Daten. Spalten werden über ihre
@@ -150,7 +152,7 @@ Ansprechpartnern; vom Meldeschluss wird nur das Datum übernommen. Suchmaschinen
 |---|---|
 | Kalenderseite nicht erreichbar | zwei weitere Versuche, dann bricht der Lauf ab |
 | Serie ergibt 404 | im laufenden Jahr Fehler, für das Folgejahr normal |
-| Tabelle oder Spalte fehlt, oder insgesamt keine Termine | Lauf bricht ab |
+| Tabelle oder Spalte fehlt, oder insgesamt keine Termine für Damen/Herren | Lauf bricht ab |
 | Einzelne Detailseite fehlt | Turnier erscheint mit Hinweis statt Klassen |
 
 Bricht ein Lauf ab, bleibt die letzte gute Fassung online, und GitHub meldet den

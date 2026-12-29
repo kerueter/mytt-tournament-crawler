@@ -112,7 +112,23 @@ test('fehlende Detailseite: Turnier bleibt, Klassen unbekannt', async () => {
 });
 
 test('keine einzige Zeile in allen Kalendern ist ein Fehler', async () => {
-  await assert.rejects(crawl(async () => fixture('calendar-empty'), NOW), /Keine Turniere/);
+  await assert.rejects(crawl(async () => fixture('calendar-empty'), NOW), /Keine Turniere für/);
+});
+
+test('kein einziges Turnier für Damen/Herren ist ein Fehler', async () => {
+  const { getPage } = site(url =>
+    isWttvOpen(url) && !isDetail(url) ? fixture('calendar-wttv-open').replaceAll('Damen/Herren', 'Erwachsene') : undefined,
+  );
+  await assert.rejects(crawl(getPage, NOW), /Damen\/Herren/);
+});
+
+test('leere Altersklasse: Turnier bleibt', async () => {
+  const { getPage } = site(url =>
+    isWttvOpen(url) && url.includes('date=2027-01-01') && !isDetail(url)
+      ? fixture('calendar-wttv-open').replace('Damen/Herren', '')
+      : undefined,
+  );
+  assert.equal((await crawl(getPage, NOW)).tournaments.length, 3);
 });
 
 test('Ausgabe enthält keine Hilfsfelder', async () => {
@@ -131,7 +147,21 @@ test('sortiert nach Datum und Uhrzeit', async () => {
 test('„heute“ richtet sich nach deutscher Zeit', async () => {
   const { getPage, requests } = site();
   await crawl(getPage, new Date('2026-12-31T23:30:00Z'));
-  assert.ok(requests.every(url => !url.includes('date=2026-12-01')));
+  assert.ok(requests.every(url => !url.includes('date=2026-11-01')));
+  assert.ok(requests.some(url => url.includes('date=2027-06-01')));
+});
+
+test('ein im Vormonat begonnenes Turnier bleibt bis zum letzten Tag', async () => {
+  // click-TT führt ein Turnier nur in dem Monat, in dem es beginnt.
+  const { getPage } = site(url => {
+    if (isDetail(url)) return undefined;
+    if (isWttvOpen(url) && url.includes('date=2026-12-01')) {
+      return fixture('calendar-wttv-open').replace('01.01.2027 - 03.01.2027', '30.12.2026 - 03.01.2027');
+    }
+    return fixture('calendar-empty');
+  });
+  const data = await crawl(getPage, new Date('2027-01-01T05:17:00Z'));
+  assert.ok(data.tournaments.some(t => t.id === '831181' && t.startDate === '2026-12-30'));
 });
 
 test('lässt beendete Turniere weg, laufende bleiben', async () => {

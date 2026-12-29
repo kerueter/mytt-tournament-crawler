@@ -19,7 +19,13 @@ test('classLabel nennt die TTR-Grenze', () => {
 test('classLabel nennt den Namen, wenn es nicht das normale Einzel ist', () => {
   assert.equal(classLabel(cls({ name: 'Damen Einzel', ttrMax: 1500 })), 'Damen Einzel, bis 1500');
   assert.equal(classLabel(cls({ name: 'Damen/Herren Einzel', ttrMax: 1500 })), 'bis 1500');
-  assert.equal(classLabel(cls({ name: 'Erwachsene Mannschaft' })), 'Erwachsene Mannschaft, ohne TTR-Grenze');
+});
+
+test('classLabel zeigt Grenzen von Mannschaften wörtlich, auch über 3000', () => {
+  const team = (ttrMin: number | null, ttrMax: number | null) => classLabel(cls({ name: 'Erwachsene Mannschaft', ttrMin, ttrMax }));
+  assert.equal(team(2700, 3200), 'Erwachsene Mannschaft, 2700 bis 3200');
+  assert.equal(team(0, 3500), 'Erwachsene Mannschaft, bis 3500');
+  assert.equal(team(null, null), 'Erwachsene Mannschaft, ohne TTR-Grenze');
 });
 
 test('Tage und Zeiten', () => {
