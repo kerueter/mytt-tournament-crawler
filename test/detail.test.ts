@@ -62,9 +62,9 @@ test('Klassen ohne Altersangabe im Namen bleiben', () => {
   }
 });
 
-test('nur Jugend- oder Seniorenklassen: Klassen unbekannt', () => {
+test('nur Jugend- oder Seniorenklassen: leere Liste statt unbekannt', () => {
   for (const name of ['Jugend 19 Einzel', 'Mädchen 13 Einzel', 'Seniorinnen 40 Einzel', 'Junioren 16 bis 22 (U22m) Einzel']) {
-    assert.equal(oneDay({ name }).classes, null);
+    assert.deepEqual(oneDay({ name }).classes, []);
   }
 });
 
@@ -72,6 +72,11 @@ test('ordnet Klassen beim Jahreswechsel dem richtigen Jahr zu', () => {
   const start = (when: string) => parseDetail(page({ when }), '2026-12-30', '2027-01-02').classes![0].start;
   assert.equal(start('Mi. 30.12. 18:00 Uhr'), '2026-12-30T18:00');
   assert.equal(start('Sa. 02.01. 10:00 Uhr'), '2027-01-02T10:00');
+});
+
+test('Tabelle ohne Zeilen: Klassen unbekannt', () => {
+  const html = page().replace(/<tr><td>.*<\/tr>/, '');
+  assert.equal(parseDetail(html, '2027-01-01', '2027-01-01').classes, null);
 });
 
 test('unlesbarer Klassentermin: Klassen unbekannt', () => {

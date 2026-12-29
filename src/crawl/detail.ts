@@ -5,6 +5,7 @@ import { columns, text } from './html.ts';
 export interface Detail {
   /** offenes Turnier, weiterführendes Turnier oder nicht lesbar */
   type: 'open' | 'qualifying' | 'unknown';
+  /** null = nicht lesbar, leer = lesbar, aber keine Klasse für Erwachsene */
   classes: PlayClass[] | null;
   deadline: string | null;
 }
@@ -36,6 +37,7 @@ function parseClasses(root: HTMLElement, startDate: string, endDate: string): Pl
     if (!position.has('Konkurrenzen') || !position.has('Termin')) continue;
 
     const classes: PlayClass[] = [];
+    let readable = false;
     for (const row of rows) {
       const cells = row.querySelectorAll('td');
       const cell = (name: string) => {
@@ -43,7 +45,9 @@ function parseClasses(root: HTMLElement, startDate: string, endDate: string): Pl
         return element ? text(element) : '';
       };
       const name = cell('Konkurrenzen');
-      if (name === '' || OTHER_AGE_GROUPS.test(name)) continue;
+      if (name === '') continue;
+      readable = true;
+      if (OTHER_AGE_GROUPS.test(name)) continue;
 
       const start = parseStart(cell('Termin'), startDate, endDate);
       if (!start) return null;
@@ -51,8 +55,8 @@ function parseClasses(root: HTMLElement, startDate: string, endDate: string): Pl
     }
 
     const singles = classes.filter(entry => !NOT_SINGLES.test(entry.name));
-    const shown = singles.length > 0 ? singles : classes;
-    return shown.length > 0 ? shown : null;
+    if (!readable) return null;
+    return singles.length > 0 ? singles : classes;
   }
   return null;
 }
