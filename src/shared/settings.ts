@@ -2,11 +2,11 @@ import type { Kind } from './types.ts';
 
 export interface Filters {
   regions: string[];
-  /** 1 = Montag … 7 = Sonntag */
+  /** 1 = Monday … 7 = Sunday */
   weekdays: number[];
   kinds: Kind[];
   hideFull: boolean;
-  /** Eigener Q-TTR, null = nicht angegeben */
+  /** The user's own Q-TTR, null = not given */
   ttr: number | null;
 }
 
@@ -25,7 +25,7 @@ export function parseTtr(input: string): number | null {
   return /^\d+$/.test(value) && isTtr(Number(value)) ? Number(value) : null;
 }
 
-/** Liest gespeicherte Filter. Unbrauchbare Felder werden durch die Vorgabe ersetzt. */
+/** Reads saved filters. Unusable fields fall back to their default. */
 export function loadFilters(raw: string | null): Filters {
   const defaults = structuredClone(DEFAULT_FILTERS);
   let saved: Record<string, unknown>;

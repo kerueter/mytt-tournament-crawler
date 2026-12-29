@@ -26,14 +26,14 @@ const select = (all: Tournament[], filters: Partial<Filters> = {}, now = NOW) =>
   selectCards(all, { ...DEFAULT_FILTERS, ...filters }, now);
 const limits = (classes: PlayClass[] | null) => classes?.map(c => c.ttrMax);
 
-test('TTR 1580 zeigt nur passende Klassen, nach Termin sortiert', () => {
+test('TTR 1580 shows only matching classes, sorted by start', () => {
   const [card] = select([open], { ttr: 1580 });
   assert.deepEqual(limits(card.classes), [1850, 1700, 1600]);
   assert.equal(card.day, '2027-01-01');
   assert.equal(card.time, '18:30');
 });
 
-test('Grenzen sind eingeschlossen', () => {
+test('limits are inclusive', () => {
   assert.deepEqual(limits(select([open], { ttr: 1600 })[0].classes), [1850, 1700, 1600]);
   assert.deepEqual(limits(select([open], { ttr: 1601 })[0].classes), [1850, 1700]);
   const from1601 = { ...open, classes: [{ ...open.classes![0], ttrMin: 1601, ttrMax: 3000 }] };
@@ -41,46 +41,46 @@ test('Grenzen sind eingeschlossen', () => {
   assert.equal(select([from1601], { ttr: 1600 }).length, 0);
 });
 
-test('ohne TTR erscheinen alle fünf Klassen', () => {
+test('without a TTR all five classes appear', () => {
   assert.equal(select([open])[0].classes!.length, 5);
 });
 
-test('offenes Turnier ohne passende Klasse verschwindet', () => {
+test('hides an open tournament without a matching class', () => {
   assert.deepEqual(select([open], { ttr: 1900 }), []);
 });
 
-test('unlesbare Grenze passt immer', () => {
+test('an unreadable limit always matches', () => {
   const odd = { ...open, classes: [{ ...open.classes![0], ttrMin: null, ttrMax: null, ttrText: '1. BK' }] };
   assert.equal(select([odd], { ttr: 1900 }).length, 1);
 });
 
-test('Grenzen von Mannschaft, Doppel und Mixed filtern nicht: oft ist es die Summe', () => {
+test('team, doubles and mixed limits do not filter: they are often sums', () => {
   for (const name of ['Erwachsene Mannschaft', 'Erwachsene Doppel', 'Erwachsene Mixed']) {
     const team = { ...open, classes: [{ ...open.classes![0], name, ttrMin: 2700, ttrMax: 3200 }] };
     assert.equal(select([team], { ttr: 1580 }).length, 1, name);
   }
 });
 
-test('unbekannte Klassen bleiben bei jedem TTR sichtbar', () => {
+test('unknown classes stay visible for any TTR', () => {
   const [card] = select([{ ...open, classes: null }], { ttr: 1900 });
   assert.equal(card.classes, null);
   assert.equal(card.day, '2027-01-01');
   assert.equal(card.time, null);
 });
 
-test('nur Samstag: Karte steht am Samstag und zeigt nur Samstagsklassen', () => {
+test('Saturday only: card is listed on Saturday with Saturday classes only', () => {
   const [card] = select([open], { weekdays: [6] });
   assert.equal(card.day, '2027-01-02');
   assert.deepEqual(limits(card.classes), [1450, 1700]);
 });
 
-test('vergangene Klassen entfallen, Karte rückt auf den nächsten Tag', () => {
+test('past classes drop out and the card moves to the next day', () => {
   const [card] = select([open], {}, '2027-01-02T00:00');
   assert.equal(card.day, '2027-01-02');
   assert.equal(card.classes!.length, 4);
 });
 
-test('unbekannte Klassen zählen für alle verbleibenden Turniertage', () => {
+test('unknown classes count for all remaining days', () => {
   const unclear = { ...open, classes: null };
   assert.equal(select([unclear], { weekdays: [7] })[0].day, '2027-01-03');
   assert.equal(select([unclear], {}, '2027-01-02T15:00')[0].day, '2027-01-02');
@@ -88,27 +88,27 @@ test('unbekannte Klassen zählen für alle verbleibenden Turniertage', () => {
   assert.deepEqual(select([unclear], { weekdays: [5] }, '2027-01-02T15:00'), []);
 });
 
-test('Tage laufen über Monats- und Jahresgrenzen', () => {
+test('days run across month and year boundaries', () => {
   const newYear = { ...open, classes: null, startDate: '2026-12-30', endDate: '2027-01-02' };
   assert.equal(select([newYear], { weekdays: [6] })[0].day, '2027-01-02');
 });
 
-test('Serientermin verschwindet nach seiner Startzeit', () => {
+test('a series date disappears after its start time', () => {
   assert.equal(select([series], {}, '2027-01-01T20:00').length, 1);
   assert.equal(select([series], {}, '2027-01-01T20:01').length, 0);
 });
 
-test('Wochentag und Art gelten auch für Serien', () => {
+test('weekday and kind apply to series too', () => {
   assert.equal(select([series], { weekdays: [5] }).length, 1);
   assert.equal(select([series], { weekdays: [6] }).length, 0);
   assert.equal(select([series], { kinds: ['ttvn-race', 'open'] }).length, 0);
 });
 
-test('nur gewählte Regionen', () => {
+test('selected regions only', () => {
   assert.deepEqual(select([open, series], { regions: ['Münsterland'] }).map(c => c.tournament.id), ['1']);
 });
 
-test('volle ausblenden', () => {
+test('hides full ones', () => {
   const fullSeries = { ...series, freeSpots: 0 };
   const allFull = { ...open, classes: open.classes!.map(c => ({ ...c, full: true })) };
   const partlyFull = { ...open, classes: open.classes!.map((c, i) => ({ ...c, full: i > 0 })) };
@@ -117,28 +117,28 @@ test('volle ausblenden', () => {
   assert.deepEqual(limits(select([partlyFull], { hideFull: true })[0].classes), [1300]);
 });
 
-test('unbekannte Platzzahl gilt nicht als voll', () => {
+test('an unknown number of spots does not count as full', () => {
   assert.equal(select([{ ...series, freeSpots: null }], { hideFull: true }).length, 1);
 });
 
-test('TTR beeinflusst Serientermine nicht', () => {
+test('TTR does not affect series dates', () => {
   assert.equal(select([series], { ttr: 2500 }).length, 1);
 });
 
-test('sortiert nach Tag, dann Uhrzeit, Karten ohne Uhrzeit zuerst', () => {
+test('sorts by day, then time, cards without a time first', () => {
   const unclear = { ...open, id: '2', classes: null };
   const earlier = { ...series, id: '3', startTime: '10:00' };
   const later = { ...series, id: '4', startDate: '2027-01-02', endDate: '2027-01-02', startTime: '09:00' };
   assert.deepEqual(select([later, series, earlier, unclear]).map(c => c.tournament.id), ['2', '3', '1', '4']);
 });
 
-test('regionOptions: alphabetisch, ohne Dubletten, gewählte Region bleibt', () => {
+test('regionOptions: alphabetical, no duplicates, keeps selected regions', () => {
   assert.deepEqual(regionOptions([series, open, series], ['Aachen/Euregio', 'Zeven']), [
     'Aachen/Euregio', 'Münsterland', 'Osnabrück-Land', 'Zeven',
   ]);
 });
 
-test('restriction nennt nur echte Einschränkungen', () => {
+test('restriction only reports real restrictions', () => {
   for (const wide of ['Deutschland', 'ITTF', 'ETTU']) assert.equal(restriction([wide, 'eingeladene Spieler']), null);
   assert.equal(restriction([]), null);
   assert.equal(restriction(['Niedersachsen', 'eingeladene Spieler']), 'Niedersachsen, eingeladene Spieler');

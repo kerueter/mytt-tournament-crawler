@@ -1,8 +1,8 @@
-name: Seite aktualisieren
+name: Publish site
 
 on:
   schedule:
-    # UTC, in Deutschland etwa 6 bis 21 Uhr
+    # UTC, roughly 6 am to 9 pm in Germany
     - cron: '17 4-19/3 * * *'
   push:
     branches: [main]
@@ -29,7 +29,7 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      # Schlägt der Abruf fehl, bleibt die letzte Fassung online.
+      # If the crawl fails, the last good version stays online.
       - run: npm run crawl
       - uses: actions/upload-pages-artifact@v5
         with:
@@ -49,7 +49,7 @@ jobs:
       - id: deployment
         uses: actions/deploy-pages@v5
 
-  # GitHub schaltet Zeitpläne nach 60 Tagen ohne Aktivität im Repo ab.
+  # GitHub disables schedules after 60 days without repository activity.
   keepalive:
     if: github.event_name == 'schedule'
     runs-on: ubuntu-latest

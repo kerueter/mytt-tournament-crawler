@@ -5,7 +5,7 @@ export interface Source {
   federation: Federation;
   kind: Kind;
   url: string;
-  /** Darf fehlen, z. B. die noch nicht angelegte Serie des Folgejahres */
+  /** May be missing, e.g. next year's series before it has been created */
   optional: boolean;
 }
 
@@ -20,8 +20,8 @@ const CALENDARS: { federation: Federation; kind: Kind; circuit?: (year: number) 
 ];
 
 /**
- * Alle Kalenderseiten vom laufenden Monat an. Bei offenen Turnieren auch der Vormonat:
- * click-TT führt ein Turnier nur in dem Monat, in dem es beginnt. today = YYYY-MM-DD
+ * All calendar pages from the current month on. For open tournaments also the previous month:
+ * click-TT lists a tournament only in the month it starts in. today = YYYY-MM-DD
  */
 export function calendarSources(today: string): Source[] {
   const [currentYear, currentMonth] = today.split('-').map(Number);

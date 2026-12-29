@@ -14,13 +14,13 @@ export function dayHeading(day: string): string {
   return DAY_HEADING.format(utc(day));
 }
 
-/** „Sa 17:00“ */
+/** “Sa 17:00” */
 export function shortStart(start: string): string {
   const [date, time] = start.split('T');
   return `${WEEKDAY.format(utc(date))} ${time}`;
 }
 
-/** „1.–3.1.“ oder „30.12.–2.1.“ */
+/** “1.–3.1.” or “30.12.–2.1.” */
 export function dateRange(startDate: string, endDate: string): string {
   const [start, end] = [startDate, endDate].map(date => {
     const [, month, day] = date.split('-').map(Number);
@@ -36,7 +36,7 @@ export function classLabel({ name, ttrMin, ttrMax, ttrText }: PlayClass): string
   return STANDARD_SINGLES.includes(name) ? limit : `${name}, ${limit}`;
 }
 
-/** Ab top gilt die Obergrenze als offen. */
+/** From top upwards the upper limit counts as open-ended. */
 function limitLabel(min: number, max: number, top: number): string {
   if (min > 0) return max < top ? `${min} bis ${max}` : `ab ${min}`;
   return max < top ? `bis ${max}` : 'ohne TTR-Grenze';

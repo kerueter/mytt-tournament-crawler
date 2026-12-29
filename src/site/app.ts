@@ -30,7 +30,7 @@ const ui = {
 let filters = loadFilters(readStorage());
 let data: TournamentData | null = null;
 
-/** Der Browserspeicher kann gesperrt sein, z. B. im privaten Modus. */
+/** Browser storage may be blocked, e.g. in private mode. */
 function readStorage(): string | null {
   try {
     return localStorage.getItem(STORAGE_KEY);
@@ -44,7 +44,7 @@ function change(update: Partial<Filters>): void {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(filters));
   } catch {
-    // Dann gelten die Filter nur bis zum Schließen der Seite.
+    // The filters then only last until the page is closed.
   }
   renderFilters();
   renderResults();
@@ -124,7 +124,7 @@ async function load(): Promise<void> {
     const response = await fetch('./tournaments.json', { cache: 'no-cache' });
     if (!response.ok) throw new Error(`Status ${response.status}`);
     const loaded: TournamentData = await response.json();
-    if (!Array.isArray(loaded.tournaments)) throw new Error('Unerwartete Daten');
+    if (!Array.isArray(loaded.tournaments)) throw new Error('Unexpected data');
     data = loaded;
   } catch (error) {
     console.error(error);
@@ -140,7 +140,7 @@ async function load(): Promise<void> {
 setUpFilters();
 renderFilters();
 void load();
-// Auf dem Handy bleiben Tabs oft tagelang offen.
+// On phones, tabs often stay open for days.
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') void load();
 });

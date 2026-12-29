@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { parseCalendar } from '../src/crawl/calendar.ts';
 import { fixture } from './helpers.ts';
 
-test('liest Serientermine', () => {
+test('parses series dates', () => {
   const [first, ...rest] = parseCalendar(fixture('calendar-wttv-series'), 'WTTV', 'wttv-cup');
   assert.equal(rest.length, 2);
   assert.deepEqual(
@@ -14,12 +14,12 @@ test('liest Serientermine', () => {
   assert.deepEqual(first.openTo, ['ITTF']);
 });
 
-test('liest die Warteliste', () => {
+test('parses the waiting list', () => {
   const [first] = parseCalendar(fixture('calendar-ttvn-series'), 'TTVN', 'ttvn-race');
   assert.deepEqual([first.freeSpots, first.totalSpots, first.waiting], [0, 16, 3]);
 });
 
-test('liest mehrtägige offene Turniere', () => {
+test('parses multi-day open tournaments', () => {
   const [first] = parseCalendar(fixture('calendar-wttv-open'), 'WTTV', 'open');
   assert.deepEqual(
     [first.id, first.organizer, first.startDate, first.endDate, first.startTime, first.freeSpots, first.ageGroups],
@@ -27,12 +27,12 @@ test('liest mehrtägige offene Turniere', () => {
   );
 });
 
-test('trennt mehrere Einträge unter „offen für“', () => {
+test('splits multiple entries in “offen für”', () => {
   const second = parseCalendar(fixture('calendar-wttv-open'), 'WTTV', 'open')[1];
   assert.deepEqual(second.openTo, ['Nordrhein-Westfalen', 'Niedersachsen', 'Bremen', 'Hamburg']);
 });
 
-test('baut eine vollständige Adresse ohne HTML-Kodierung', () => {
+test('builds a complete URL without HTML entities', () => {
   const [first] = parseCalendar(fixture('calendar-wttv-open'), 'WTTV', 'open');
   assert.equal(
     first.url,
@@ -40,25 +40,25 @@ test('baut eine vollständige Adresse ohne HTML-Kodierung', () => {
   );
 });
 
-test('leerer Monat ergibt leere Liste', () => {
+test('an empty month gives an empty list', () => {
   assert.deepEqual(parseCalendar(fixture('calendar-empty'), 'WTTV', 'wttv-cup'), []);
 });
 
-test('fehlende Tabelle ist ein Fehler', () => {
-  assert.throws(() => parseCalendar('<html></html>', 'WTTV', 'open'), /Tabelle/);
+test('fails if the table is missing', () => {
+  assert.throws(() => parseCalendar('<html></html>', 'WTTV', 'open'), /table/);
 });
 
-test('fehlende Spalte wird genannt', () => {
+test('names a missing column', () => {
   const html = fixture('calendar-wttv-open').replace('Ort (Region)', 'X');
   assert.throws(() => parseCalendar(html, 'WTTV', 'open'), /Ort \(Region\)/);
 });
 
-test('unlesbarer Termin ist ein Fehler', () => {
+test('fails on an unreadable date', () => {
   const html = fixture('calendar-wttv-series').replace('Fr. 01.01.2027 09:55 Uhr', 'demnächst');
   assert.throws(() => parseCalendar(html, 'WTTV', 'wttv-cup'), /demnächst/);
 });
 
-test('Link auf einen fremden Server ist ein Fehler', () => {
+test('fails on a link to another host', () => {
   const html = fixture('calendar-wttv-open').replace('href="/cgi-bin', 'href="https://example.org/cgi-bin');
-  assert.throws(() => parseCalendar(html, 'WTTV', 'open'), /Adresse/);
+  assert.throws(() => parseCalendar(html, 'WTTV', 'open'), /URL/);
 });

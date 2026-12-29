@@ -1,48 +1,48 @@
 # Turnierfinder
 
-Persönliche Übersicht über kommende Tischtennisturniere in WTTV und TTVN: andro WTTV-Cup,
-TTVN-Race und offene Vereinsturniere. Filtern lässt sich nach Region, Wochentag, Turnierart,
-freien Plätzen und dem eigenen Q-TTR. Die Filter bleiben im Browser gespeichert.
+A personal overview of upcoming table tennis tournaments in the German federations WTTV and TTVN:
+andro WTTV-Cup, TTVN-Race and open club tournaments. They can be filtered by region, weekday,
+tournament type, free spots and the user's own Q-TTR rating. Filters are stored in the browser.
 
-Seite: <https://kerueter.github.io/mytt-tournament-crawler/>
+Site (in German): <https://kerueter.github.io/mytt-tournament-crawler/>
 
-## So funktioniert es
+## How it works
 
-click-TT bietet keine Schnittstelle. Deshalb liest GitHub Actions tagsüber etwa alle drei Stunden
-die öffentlichen Turnierkalender aus, schreibt `tournaments.json` und veröffentlicht sie zusammen
-mit der Seite auf GitHub Pages. Gefiltert wird im Browser.
+click-TT offers no API. GitHub Actions therefore parses the public tournament calendars about every
+three hours during the day, writes `tournaments.json` and publishes it together with the site on
+GitHub Pages. Filtering happens in the browser.
 
-| Ordner | Inhalt |
+| Folder | Content |
 |---|---|
-| `src/crawl` | Abruf und Auslesen von click-TT |
-| `src/shared` | Datentypen und Filterregeln |
-| `src/site` | Oberfläche |
-| `test` | Tests, arbeiten nur mit gespeicherten Seiten |
+| `src/crawl` | Fetching and parsing click-TT |
+| `src/shared` | Data types and filter rules |
+| `src/site` | User interface |
+| `test` | Tests, which only use saved pages |
 
-## Entwickeln
+## Development
 
-Benötigt Node.js 22.18 oder neuer.
+Requires Node.js 22.18 or later.
 
 ```sh
 npm ci
 npm test
 npm run typecheck
-npm run build                      # Seite nach dist/
-npm run crawl                      # echte Turniere nach dist/, dauert etwa eine Minute
-npx esbuild --servedir=dist        # Seite lokal ansehen
+npm run build                      # site to dist/
+npm run crawl                      # real tournaments to dist/, takes about a minute
+npx esbuild --servedir=dist        # view the site locally
 ```
 
-## Einmalig einrichten
+## One-time setup
 
-Unter **Settings → Pages → Build and deployment** als Quelle **GitHub Actions** wählen. Danach
-unter **Actions → Seite aktualisieren** den Ablauf einmal von Hand starten.
+Under **Settings → Pages → Build and deployment**, choose **GitHub Actions** as the source. Then start
+the workflow once by hand under **Actions → Publish site**.
 
-## Wenn etwas nicht stimmt
+## Troubleshooting
 
-Schlägt ein Abruf fehl, bleibt die letzte Fassung online, und nach 24 Stunden warnt die Seite vor
-alten Daten. Unter **Actions → Seite aktualisieren** steht der Grund:
+If a crawl fails, the last good version stays online, and after 24 hours the site warns about outdated
+data. The reason is shown under **Actions → Publish site**:
 
-- **„Tabelle …“ oder „Spalten fehlen …“**: click-TT hat den Aufbau geändert, `src/crawl` anpassen.
-- **„Status 404“ bei einer Serie**: Die Serie heißt anders als erwartet, siehe `src/crawl/sources.ts`.
-- **„Abruf fehlgeschlagen“**: click-TT war nicht erreichbar, der nächste Lauf versucht es erneut.
-- **Keine Läufe mehr**: GitHub hat den Zeitplan abgeschaltet, dort wieder aktivieren.
+- **"Tournament table not found" or "Missing columns"**: click-TT has changed its layout, adjust `src/crawl`.
+- **"Status 404" for a series**: the series has an unexpected name, see `src/crawl/sources.ts`.
+- **"Request failed"**: click-TT was unreachable, the next run tries again.
+- **No more runs**: GitHub has disabled the schedule, enable it again there.

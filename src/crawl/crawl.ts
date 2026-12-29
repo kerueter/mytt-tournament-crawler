@@ -5,7 +5,7 @@ import { parseDetail } from './detail.ts';
 import { NotFoundError, type GetPage } from './http.ts';
 import { calendarSources, type Source } from './sources.ts';
 
-/** Holt alle kommenden Turniere. Bricht ab, statt unvollständige Kalender zu liefern. */
+/** Collects all upcoming tournaments. Fails rather than returning incomplete calendars. */
 export async function crawl(getPage: GetPage, now: Date): Promise<TournamentData> {
   const today = berlinNow(now).slice(0, 10);
 
@@ -15,7 +15,7 @@ export async function crawl(getPage: GetPage, now: Date): Promise<TournamentData
       if (isForAdults(entry)) entries.set(`${entry.federation} ${entry.id}`, entry);
     }
   }
-  if (entries.size === 0) throw new Error('Keine Turniere für Damen/Herren gefunden, vermutlich hat sich click-TT geändert');
+  if (entries.size === 0) throw new Error('No tournaments for Damen/Herren found, click-TT has probably changed');
 
   const tournaments: Tournament[] = [];
   for (const { ageGroups: _, ...tournament } of entries.values()) {
@@ -29,7 +29,7 @@ export async function crawl(getPage: GetPage, now: Date): Promise<TournamentData
   return { generatedAt: now.toISOString(), tournaments };
 }
 
-/** Eine leere Angabe bleibt drin, damit nichts still verschwindet. */
+/** An empty value is kept, so that nothing disappears silently. */
 function isForAdults({ ageGroups }: CalendarEntry): boolean {
   return ageGroups === '' || ageGroups.includes('Damen/Herren');
 }
@@ -49,7 +49,7 @@ async function readCalendar(getPage: GetPage, source: Source): Promise<CalendarE
   }
 }
 
-/** Ergänzt Klassen und Meldeschluss; null, wenn das Turnier nicht auf die Seite gehört. */
+/** Adds classes and deadline; null if the tournament does not belong on the page. */
 async function addDetail(getPage: GetPage, tournament: Tournament): Promise<Tournament | null> {
   let html: string;
   try {

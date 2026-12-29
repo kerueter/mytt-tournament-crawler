@@ -11,8 +11,8 @@ try {
 
   const count = (kind: string) => data.tournaments.filter(t => t.kind === kind).length;
   const unclear = data.tournaments.filter(t => t.kind === 'open' && t.classes === null).length;
-  console.log(`WTTV-Cup: ${count('wttv-cup')}, TTVN-Race: ${count('ttvn-race')}, offene Turniere: ${count('open')}`);
-  console.log(`Offene Turniere ohne lesbare Klassen: ${unclear}`);
+  console.log(`WTTV-Cup: ${count('wttv-cup')}, TTVN-Race: ${count('ttvn-race')}, open tournaments: ${count('open')}`);
+  console.log(`Open tournaments without readable classes: ${unclear}`);
 } catch (error) {
   console.error(error);
   process.exitCode = 1;

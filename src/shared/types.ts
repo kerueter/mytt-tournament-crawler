@@ -1,15 +1,15 @@
 export type Federation = 'WTTV' | 'TTVN';
 export type Kind = 'wttv-cup' | 'ttvn-race' | 'open';
 
-/** Eine Konkurrenz eines offenen Turniers. */
+/** One competition class of an open tournament. */
 export interface PlayClass {
   name: string;
-  /** null = keine oder unlesbare Grenze */
+  /** null = no limit or an unreadable one */
   ttrMin: number | null;
   ttrMax: number | null;
-  /** Originaltext, nur wenn die Grenze unlesbar ist */
+  /** Original text, only if the limit is unreadable */
   ttrText: string | null;
-  /** Deutsche Ortszeit, YYYY-MM-DDTHH:MM */
+  /** German local time, YYYY-MM-DDTHH:MM */
   start: string;
   full: boolean;
 }
@@ -25,14 +25,14 @@ export interface Tournament {
   /** YYYY-MM-DD */
   startDate: string;
   endDate: string;
-  /** HH:MM, nur bei Serien */
+  /** HH:MM, series only */
   startTime: string | null;
   freeSpots: number | null;
   totalSpots: number | null;
   waiting: number | null;
-  /** null bei Serien und wenn die Klassen unlesbar sind */
+  /** null for series and if the classes are unreadable */
   classes: PlayClass[] | null;
-  /** Deutsche Ortszeit, YYYY-MM-DDTHH:MM */
+  /** German local time, YYYY-MM-DDTHH:MM */
   deadline: string | null;
   url: string;
 }

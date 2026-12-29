@@ -1,7 +1,7 @@
 {
   "name": "mytt-tournament-crawler",
   "version": "1.0.0",
-  "description": "Persönlicher Turnierfinder für WTTV und TTVN",
+  "description": "Personal table tennis tournament finder for WTTV and TTVN",
   "private": true,
   "type": "module",
   "engines": {

@@ -5,7 +5,7 @@ import * as esbuild from 'esbuild';
 
 const site = fileURLToPath(new URL('../src/site', import.meta.url));
 
-/** Baut die Seite nach outDir. Vorhandene Turnierdaten bleiben dort liegen. */
+/** Builds the site into outDir. Existing tournament data there is kept. */
 export async function build(outDir: string): Promise<void> {
   await mkdir(outDir, { recursive: true });
   await esbuild.build({

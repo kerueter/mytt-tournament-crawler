@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import { build } from '../scripts/build.ts';
 
-test('baut eine vollständige Seite und lässt vorhandene Daten stehen', async () => {
+test('builds a complete site and keeps existing data', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'turnierfinder-'));
   try {
     await writeFile(join(dir, 'tournaments.json'), '{}');

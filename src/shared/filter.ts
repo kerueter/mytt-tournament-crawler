@@ -2,18 +2,18 @@ import { isTeamClass } from './classes.ts';
 import type { Filters } from './settings.ts';
 import type { PlayClass, Tournament } from './types.ts';
 
-/** Ein Turnier, so wie es unter einem Tag erscheint. */
+/** A tournament as it appears under a day. */
 export interface Card {
   tournament: Tournament;
   /** YYYY-MM-DD */
   day: string;
   /** HH:MM */
   time: string | null;
-  /** Passende Klassen nach Termin; null bei Serien und unlesbaren Klassen */
+  /** Matching classes by start time; null for series and unreadable classes */
   classes: PlayClass[] | null;
 }
 
-/** Wendet alle Filter an. now = deutsche Ortszeit, YYYY-MM-DDTHH:MM */
+/** Applies all filters. now = German local time, YYYY-MM-DDTHH:MM */
 export function selectCards(all: Tournament[], filters: Filters, now: string): Card[] {
   return all
     .filter(t => filters.regions.includes(t.region) && filters.kinds.includes(t.kind))
@@ -45,14 +45,14 @@ function openCard(tournament: Tournament, filters: Filters, now: string): Card |
   return { tournament, day, time, classes };
 }
 
-/** Unlesbare Grenzen und Teamgrenzen passen immer, damit nichts still verschwindet. */
+/** Unreadable limits and team limits always match, so that nothing disappears silently. */
 function fits({ name, ttrMin, ttrMax }: PlayClass, ttr: number | null): boolean {
   return ttr === null || isTeamClass(name) || ((ttrMin === null || ttr >= ttrMin) && (ttrMax === null || ttr <= ttrMax));
 }
 
 const sortKey = (card: Card) => `${card.day} ${card.time ?? ''}`;
 
-/** 1 = Montag … 7 = Sonntag */
+/** 1 = Monday … 7 = Sunday */
 function weekday(date: string): number {
   return new Date(`${date}T00:00Z`).getUTCDay() || 7;
 }
@@ -66,12 +66,12 @@ function days({ startDate, endDate }: Tournament): string[] {
   }
 }
 
-/** Alle Regionen mit Terminen, dazu bereits gewählte ohne aktuelle Termine. */
+/** All regions with tournaments, plus selected ones that currently have none. */
 export function regionOptions(all: Tournament[], selected: string[]): string[] {
   return [...new Set([...all.map(t => t.region), ...selected])].sort((a, b) => a.localeCompare(b, 'de'));
 }
 
-/** Für wen ein Turnier offen ist, wenn nicht für ganz Deutschland. */
+/** Who a tournament is open to, unless it is open to all of Germany. */
 export function restriction(openTo: string[]): string | null {
   const unrestricted = openTo.some(value => ['Deutschland', 'ITTF', 'ETTU'].includes(value));
   return unrestricted || openTo.length === 0 ? null : openTo.join(', ');

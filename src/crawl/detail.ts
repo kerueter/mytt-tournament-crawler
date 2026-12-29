@@ -4,16 +4,16 @@ import type { PlayClass } from '../shared/types.ts';
 import { columns, text } from './html.ts';
 
 export interface Detail {
-  /** offenes Turnier, weiterführendes Turnier oder nicht lesbar */
+  /** open tournament, qualifying tournament, or unreadable */
   type: 'open' | 'qualifying' | 'unknown';
-  /** null = nicht lesbar, leer = lesbar, aber keine Klasse für Erwachsene */
+  /** null = unreadable, empty = readable but without a class for adults */
   classes: PlayClass[] | null;
   deadline: string | null;
 }
 
 const OTHER_AGE_GROUPS = /^(Jugend|Jungen|Mädchen|Junior|Senior)/;
 
-/** Liest die Detailseite eines offenen Turniers. Unlesbares wird zu null, nie zum Fehler. */
+/** Parses the detail page of an open tournament. Unreadable parts become null, never an error. */
 export function parseDetail(html: string, startDate: string, endDate: string): Detail {
   const root = parse(html);
   return {
@@ -61,7 +61,7 @@ function parseClasses(root: HTMLElement, startDate: string, endDate: string): Pl
   return null;
 }
 
-/** „Fr. 01.01. 17:00 Uhr“; das Jahr ergibt sich aus dem Zeitraum des Turniers. */
+/** “Fr. 01.01. 17:00 Uhr”; the year follows from the tournament's date range. */
 function parseStart(when: string, startDate: string, endDate: string): string | null {
   const match = /(\d\d)\.(\d\d)\.\s+(\d\d:\d\d)/.exec(when);
   if (!match) return null;
@@ -71,14 +71,14 @@ function parseStart(when: string, startDate: string, endDate: string): string | 
   return date ? `${date}T${time}` : null;
 }
 
-/** „0 bis 1700, Erwachsene C“ oder „bis 2000“ */
+/** “0 bis 1700, Erwachsene C” or “bis 2000” */
 function parseLimit(limit: string): Pick<PlayClass, 'ttrMin' | 'ttrMax' | 'ttrText'> {
   const match = /^(?:(\d+) )?bis (\d+)(?=,|$)/.exec(limit);
   if (match) return { ttrMin: Number(match[1] ?? 0), ttrMax: Number(match[2]), ttrText: null };
   return { ttrMin: null, ttrMax: null, ttrText: limit || null };
 }
 
-/** Nur Datum und Uhrzeit: Dahinter steht oft Freitext mit privaten Kontaktdaten. */
+/** Date and time only: they are often followed by free text with private contact details. */
 function parseDeadline(root: HTMLElement): string | null {
   const line = root.querySelectorAll('li').map(text).find(value => value.startsWith('Meldeschluss:')) ?? '';
   const match = /^Meldeschluss: (?:Meldeschluss war am )?(\d\d)\.(\d\d)\.(\d{4})(?: (\d\d:\d\d))?/.exec(line);

@@ -1,4 +1,4 @@
-/** Erzeugt ein Element. Text wird nie als HTML gelesen. */
+/** Creates an element. Text is never parsed as HTML. */
 export function el<K extends keyof HTMLElementTagNameMap>(
   tag: K,
   properties: Partial<HTMLElementTagNameMap[K]> = {},
@@ -11,6 +11,6 @@ export function el<K extends keyof HTMLElementTagNameMap>(
 
 export function byId<T extends HTMLElement>(id: string): T {
   const element = document.getElementById(id);
-  if (!element) throw new Error(`Element #${id} fehlt`);
+  if (!element) throw new Error(`Element #${id} is missing`);
   return element as T;
 }

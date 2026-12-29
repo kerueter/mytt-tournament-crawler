@@ -1,11 +1,11 @@
 import type { HTMLElement } from 'node-html-parser';
 
-/** Sichtbarer Text mit einfachen Leerzeichen. */
+/** Visible text with single spaces. */
 export function text(element: HTMLElement): string {
   return element.text.replace(/\s+/g, ' ').trim();
 }
 
-/** Textzeilen einer Zelle, getrennt an <br>. */
+/** Text lines of a cell, split at <br>. */
 export function lines(element: HTMLElement): string[] {
   const copy = element.clone() as HTMLElement;
   for (const br of copy.querySelectorAll('br')) br.replaceWith('\u0000');
@@ -15,7 +15,7 @@ export function lines(element: HTMLElement): string[] {
     .filter(line => line !== '');
 }
 
-/** Zuordnung Spaltenkopf → Position. */
+/** Maps column header → position. */
 export function columns(headerRow: HTMLElement): Map<string, number> {
   return new Map(headerRow.querySelectorAll('th').map((cell, index) => [text(cell), index]));
 }

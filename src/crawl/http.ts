@@ -12,7 +12,7 @@ export type GetPage = (url: string) => Promise<string>;
 const ATTEMPTS = 3;
 const TIMEOUT_MS = 20_000;
 
-/** Ruft Seiten mit Pause vor jeder Anfrage ab, um click-TT zu schonen. */
+/** Fetches pages with a pause before each request, to go easy on click-TT. */
 export function createGetPage({ fetch = globalThis.fetch, pauseMs = 400 }: { fetch?: typeof globalThis.fetch; pauseMs?: number } = {}): GetPage {
   return async url => {
     let lastError: unknown;
@@ -32,6 +32,6 @@ export function createGetPage({ fetch = globalThis.fetch, pauseMs = 400 }: { fet
       }
     }
     const reason = lastError instanceof Error ? lastError.message : String(lastError);
-    throw new Error(`Abruf fehlgeschlagen (${reason}): ${url}`, { cause: lastError });
+    throw new Error(`Request failed (${reason}): ${url}`, { cause: lastError });
   };
 }

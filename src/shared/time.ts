@@ -4,7 +4,7 @@ const BERLIN = new Intl.DateTimeFormat('sv-SE', {
   timeStyle: 'short',
 });
 
-/** Deutsche Ortszeit als YYYY-MM-DDTHH:MM, direkt vergleichbar mit Turnierterminen. */
+/** German local time as YYYY-MM-DDTHH:MM, directly comparable with tournament dates. */
 export function berlinNow(date: Date): string {
   return BERLIN.format(date).replace(' ', 'T');
 }

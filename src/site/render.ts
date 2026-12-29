@@ -3,7 +3,7 @@ import type { PlayClass, Tournament } from '../shared/types.ts';
 import { el } from './dom.ts';
 import { classLabel, dateRange, dayHeading, deadlineLabel, shortStart, spotsLabel } from './labels.ts';
 
-/** Zeigt die Karten, nach Tagen gruppiert. Erwartet sie in der Reihenfolge von selectCards. */
+/** Shows the cards grouped by day. Expects them in the order selectCards returns. */
 export function renderCards(target: HTMLElement, cards: Card[], now: string): void {
   const sections = new Map<string, HTMLElement>();
   for (const card of cards) {
